@@ -2,18 +2,47 @@ name: Security Scan
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check security policy files
+        run: |
+          test -f .github/SECURITY.md
+          test -f .github/dependabot.yml
+          test -f .github/CODEOWNERS
+          echo "Security policy files present."
+      - name: Scan for committed private keys
+        run: |
+          if git grep -I -n -E 'BEGIN (RSA |OPENSSH |EC |DSA )?PRIVATE KEY' -- . ':!.github/workflows/security-scan.yml'; then
+            echo "::error::Committed private key material found"
+            exit 1
+          fi
+          echo "No committed private keys found."
+      - name: Validate workflow and detection-rule YAML
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'EOF'
+          import glob, sys, yaml
+          files = sorted(glob.glob('.github/workflows/*.yml') + glob.glob('detection-rules/**/*.yml', recursive=True) + glob.glob('detection-rules/**/*.yaml', recursive=True))
+          for path in files:
+              with open(path, encoding='utf-8') as f:
+                  yaml.safe_load(f)
+          print(f'YAML valid: {len(files)} files checked.')
+          EOF
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Dependency Review
         uses: actions/dependency-review-action@v3
