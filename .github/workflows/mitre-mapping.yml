@@ -4,54 +4,48 @@ on:
   push:
     branches: ["main"]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   mitre-check:
     name: Validate MITRE Mapping
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install Dependencies
-        run: |
-          pip install pyyaml
-
+        run: pip install pyyaml
       - name: Validate MITRE Mapping
         run: |
-          echo "🔍 Checking MITRE mappings..."
+          echo "Checking MITRE mappings..."
           python3 << 'EOF'
-import os, yaml, re
-
-MITRE_PATTERN = re.compile(r"T\d{4}(\.\d{3})?")
-
-def check_file(path):
-    with open(path, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-
-    mitre = data.get("tags", [])
-    if not mitre:
-        print(f"[!] Missing MITRE tags in {path}")
-        exit(1)
-
-    for tag in mitre:
-        if tag.startswith("attack."):
-            tech = tag.split("attack.")[-1]
-            if not MITRE_PATTERN.match(tech):
-                print(f"[!] Invalid MITRE technique in {path}: {tech}")
-                exit(1)
-
-root = "detection-rules"
-for subdir, _, files in os.walk(root):
-    for file in files:
-        if file.endswith(".yml") or file.endswith(".yaml"):
-            check_file(os.path.join(subdir, file))
-
-print("✔ All MITRE mappings are valid.")
-EOF
+          import os, re, sys, yaml
+          pattern = re.compile(r"^attack\.t\d{4}(\.\d{3})?$", re.IGNORECASE)
+          errors = []
+          checked = 0
+          for subdir, _, files in os.walk("detection-rules"):
+              for name in sorted(files):
+                  if not name.endswith((".yml", ".yaml")):
+                      continue
+                  path = os.path.join(subdir, name)
+                  checked += 1
+                  with open(path, encoding="utf-8") as f:
+                      data = yaml.safe_load(f) or {}
+                  tags = data.get("tags") or []
+                  techniques = [t for t in tags if isinstance(t, str) and t.lower().startswith("attack.t")]
+                  if not techniques:
+                      errors.append(f"Missing MITRE technique tag in {path}")
+                  for tag in techniques:
+                      if not pattern.match(tag):
+                          errors.append(f"Invalid MITRE technique in {path}: {tag}")
+          if checked == 0:
+              errors.append("No detection rules found")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"All MITRE mappings are valid ({checked} rules checked).")
+          EOF
