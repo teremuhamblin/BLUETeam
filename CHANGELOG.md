@@ -1,3 +1,9 @@
+# Changelog
+
+## [1.1.0] - 2026-12-31
+
+Version supérieure professionnelle.
+
 ###### CHANGELOG.md >> markdown 
 # 📜 BLUETeam
 ### [0.1.0] — Initialisation

@@ -242,3 +242,8 @@ Ce dépôt fait partie de l’écosystème défense de **teremuhamblin**, articu
 - 🏛️ [LegionUHD](https://github.com/teremuhamblin/LegionUHD)
 - ⚙️ [VxWorks](https://github.com/teremuhamblin/VxWorks)
 - 🔐 [zero-trust](https://github.com/teremuhamblin/zero-trust)
+
+
+## 🛡️ Version v1.1.0
+
+- [Guide BLUETeam](docs/GUIDE-BLUETEAM.md)
