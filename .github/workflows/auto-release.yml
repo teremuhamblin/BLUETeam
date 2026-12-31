@@ -1,42 +1,39 @@
 name: Auto Release
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag to publish (for example v1.1.0)"
+        required: true
+        default: "v1.1.0"
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   release:
     name: Generate Release
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Git
-        run: |
-          git config user.name "SOC-N5 Release Bot"
-          git config user.email "release@bluet.team"
-
-      - name: Determine version
-        id: version
-        run: |
-          VERSION="v1.0.$(date +%s)"
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-
+        with:
+          fetch-depth: 0
       - name: Generate changelog
         run: |
-          echo "## Release Notes" > CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          git log -10 --pretty=format:"- %s" >> CHANGELOG.md
-
+          echo "## Release Notes" > RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          git log -10 --pretty=format:"- %s" >> RELEASE_NOTES.md
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.version }}
-          name: "Release ${{ steps.version.outputs.version }}"
-          body_path: CHANGELOG.md
+          tag_name: ${{ inputs.version }}
+          name: BLUETeam ${{ inputs.version }}
+          body_path: RELEASE_NOTES.md
+          make_latest: "true"
+          draft: false
+          prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
