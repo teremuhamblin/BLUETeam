@@ -1,9 +1,6 @@
 ![BLUETeam](assets/banner.svg)
-
-###### README.md >> markdown 
 # 🛡️ BLUETeam 
->Défense Nationale
-- SOC >> N5
+>Défense Nationale - SOC >> N5
 ```md
 ██████╗ ██╗     ██╗   ██╗███████╗████████╗███████╗ █████╗ ███╗   ███╗
 ██╔══██╗██║     ██║   ██║██╔════╝╚══██╔══╝██╔════╝██╔══██╗████╗ ████║
@@ -13,9 +10,11 @@
 ╚═════╝ ╚══════╝ ╚═════╝ ╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝
                     BLUETeam — DÉFENSE NATIONNALE
 ```
+
 [![Lint](https://github.com/teremuhamblin/BLUETeam/actions/workflows/lint.yml/badge.svg)](https://github.com/teremuhamblin/BLUETeam/actions/workflows/lint.yml)
 [![Security Scan](https://github.com/teremuhamblin/BLUETeam/actions/workflows/security-scan.yml/badge.svg)](https://github.com/teremuhamblin/BLUETeam/actions/workflows/security-scan.yml)
 [![Secret Scan](https://github.com/teremuhamblin/BLUETeam/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/teremuhamblin/BLUETeam/actions/workflows/secret-scan.yml)
+
 [![Status](https://img.shields.io/badge/Status-Active-blue)]()
 [![Security Level](https://img.shields.io/badge/SOC-Level%205%20(Defense)-blue)]()
 [![MITRE ATT&CK](https://img.shields.io/badge/MITRE-Attack-blue)]()
